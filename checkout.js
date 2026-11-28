@@ -1,8 +1,7 @@
-// Checkout routing: decides where each payment button sends the customer.
+// Checkout routing: decides where the Venmo button sends the customer.
 // Kept free of DOM access so it can be unit-tested — see tests/checkout-routing.test.html.
 
 const VENMO_RECIPIENT = 'superhero_first_aid_systems';
-const PAYPAL_ME_URL   = 'https://www.paypal.me/tbengels97/';
 
 // Phones and tablets get the Venmo app deep link; everything else gets venmo.com.
 function isMobileUA(userAgent) {
@@ -25,14 +24,8 @@ function venmoCheckoutPlan(grandTotal, noteText, userAgent) {
   return plan;
 }
 
-// PayPal.me has no note parameter, so the order details go on the clipboard for the customer to paste.
-function paypalCheckoutPlan(grandTotal, noteText) {
-  return { copy: noteText, openTab: PAYPAL_ME_URL + grandTotal };
-}
-
 function runCheckoutPlan(plan, env) {
   if (plan.store) for (const key in plan.store) env.store(key, plan.store[key]);
-  if (plan.copy) env.copy(plan.copy);
   if (plan.openTab) env.openTab(plan.openTab);
   if (plan.navigate) env.navigate(plan.navigate);
   if (plan.thenNavigate) env.later(() => env.navigate(plan.thenNavigate), plan.delayMs);
@@ -40,7 +33,6 @@ function runCheckoutPlan(plan, env) {
 
 const browserCheckoutEnv = {
   store:    (key, value) => sessionStorage.setItem(key, value),
-  copy:     text => navigator.clipboard.writeText(text).catch(() => {}),
   openTab:  url => window.open(url, '_blank'),
   navigate: url => { window.location.href = url; },
   later:    (fn, ms) => setTimeout(fn, ms),

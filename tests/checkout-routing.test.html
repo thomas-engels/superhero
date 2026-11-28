@@ -14,7 +14,7 @@
 </style>
 </head>
 <body>
-<h1>Checkout routing — Venmo &amp; PayPal across platforms</h1>
+<h1>Checkout routing — Venmo across platforms</h1>
 <p id="summary">Running…</p>
 <ul id="results"></ul>
 
@@ -43,7 +43,6 @@
 
   const VENMO_WEB  = 'https://account.venmo.com/pay?recipients=superhero_first_aid_systems&amount=179&note=' + encodeURIComponent(NOTE);
   const VENMO_APP  = 'venmo://paycharge?txn=pay&recipients=superhero_first_aid_systems&amount=179&note=' + encodeURIComponent(NOTE);
-  const PAYPAL_URL = 'https://www.paypal.me/tbengels97/179';
 
   // Fake browser environment: records every side effect in order instead of performing it.
   function fakeEnv() {
@@ -53,7 +52,6 @@
       calls,
       pending,
       store:    (k, v) => calls.push(['store', k, v]),
-      copy:     t => calls.push(['copy', t]),
       openTab:  u => calls.push(['openTab', u]),
       navigate: u => calls.push(['navigate', u]),
       later:    (fn, ms) => { calls.push(['later', ms]); pending.push(fn); },
@@ -114,16 +112,6 @@
         assertEqual(env.pending.length, 0, 'nothing scheduled for later');
       });
     }
-
-    test(platform + ' — PayPal copies the order details and opens PayPal.me with the total in a new tab', () => {
-      const env = fakeEnv();
-      runCheckoutPlan(paypalCheckoutPlan(TOTAL, NOTE), env);
-      assertEqual(env.calls, [
-        ['copy', NOTE],
-        ['openTab', PAYPAL_URL],
-      ]);
-      assertEqual(env.pending.length, 0, 'nothing scheduled for later');
-    });
   }
 
   test('Venmo note survives the round trip (newlines, &, #, +, apostrophes)', () => {
@@ -139,10 +127,9 @@
     }
   });
 
-  test('Discounted totals flow through to both platforms', () => {
-    const ua = PLATFORMS['Android Chrome'].ua;
-    assertEqual(new URLSearchParams(venmoCheckoutPlan(155, NOTE, ua).navigate.split('?')[1]).get('amount'), '155');
-    assertEqual(paypalCheckoutPlan(155, NOTE).openTab, 'https://www.paypal.me/tbengels97/155');
+  test('Discounted totals flow through to Venmo', () => {
+    assertEqual(new URLSearchParams(venmoCheckoutPlan(155, NOTE, PLATFORMS['Android Chrome'].ua).navigate.split('?')[1]).get('amount'), '155');
+    assertEqual(new URLSearchParams(venmoCheckoutPlan(155, NOTE, PLATFORMS['Web (Mac Chrome)'].ua).openTab.split('?')[1]).get('amount'), '155');
   });
 
   const summary = document.getElementById('summary');

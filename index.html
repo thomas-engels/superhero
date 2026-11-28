@@ -675,8 +675,6 @@
     .cart-checkout-btn:hover { background: var(--red-dark); color: #fff; }
     .cart-checkout-btn.venmo { background: #1E3A8A; }
     .cart-checkout-btn.venmo:hover { background: #172e6e; }
-    .cart-checkout-btn.paypal { background: #009CDE; }
-    .cart-checkout-btn.paypal:hover { background: #0087c2; }
     .cart-checkout-note {
       text-align: center;
       color: var(--muted);
@@ -2187,11 +2185,8 @@
       <input type="checkbox" id="cartTermsCheck" style="margin-top:0.2rem; accent-color:var(--red); flex-shrink:0;">
       I agree to the <a href="disclaimer.html" target="_blank" rel="noopener" style="color:var(--red); text-decoration:underline;">disclaimer &amp; terms of use</a>
     </label>
-    <div style="display:flex; flex-direction:column; gap:8px;">
-      <a href="#" class="cart-checkout-btn venmo disabled" id="cartCheckoutBtn" aria-disabled="true">Pay via Venmo</a>
-      <a href="#" class="cart-checkout-btn paypal disabled" id="cartPaypalBtn" aria-disabled="true">Pay via PayPal</a>
-    </div>
-    <p class="cart-checkout-note" id="cartCheckoutNote">You'll be routed to the respective platform to securely authorize your transaction.</p>
+    <a href="#" class="cart-checkout-btn venmo disabled" id="cartCheckoutBtn" aria-disabled="true">Pay via Venmo</a>
+    <p class="cart-checkout-note" id="cartCheckoutNote">You'll be routed to Venmo to securely authorize your transaction.</p>
   </div>
   </div>
 </div>
@@ -2542,7 +2537,6 @@
   const cartTermsCheck = document.getElementById('cartTermsCheck');
   const cartTotal    = document.getElementById('cartTotal');
   const cartCheckout  = document.getElementById('cartCheckoutBtn');
-  const cartPaypalBtn = document.getElementById('cartPaypalBtn');
   const cartCheckoutNote = document.getElementById('cartCheckoutNote');
   const defaultCheckoutNote = cartCheckoutNote.innerHTML;
   const cartFields = [
@@ -2564,10 +2558,8 @@
   }
   function updateCheckoutBtn() {
     const ready = checkoutIssues().length === 0;
-    [cartCheckout, cartPaypalBtn].forEach(btn => {
-      btn.classList.toggle('disabled', !ready);
-      btn.setAttribute('aria-disabled', String(!ready));
-    });
+    cartCheckout.classList.toggle('disabled', !ready);
+    cartCheckout.setAttribute('aria-disabled', String(!ready));
     if (ready && cartCheckoutNote.classList.contains('error')) {
       cartCheckoutNote.classList.remove('error');
       cartCheckoutNote.innerHTML = defaultCheckoutNote;
@@ -2693,15 +2685,6 @@
       if (!guardCheckout(e)) return;
       e.preventDefault();
       runCheckoutPlan(venmoCheckoutPlan(grandTotal, noteText, navigator.userAgent), browserCheckoutEnv);
-    };
-
-    const paypalBtn  = document.getElementById('cartPaypalBtn');
-    const checkoutNote = document.getElementById('cartCheckoutNote');
-    paypalBtn.onclick = (e) => {
-      if (!guardCheckout(e)) return;
-      e.preventDefault();
-      runCheckoutPlan(paypalCheckoutPlan(grandTotal, noteText), browserCheckoutEnv);
-      checkoutNote.innerHTML = '📋 Order details copied — paste into the <strong>PayPal note</strong> field for shipping. <a href="thank-you.html">Done paying? Continue →</a>';
     };
   }
 
