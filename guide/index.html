@@ -56,6 +56,7 @@
       flex-shrink: 0;
     }
     .header-logo { width: 30px; height: 30px; flex-shrink: 0; }
+    .header-logo-link { display: flex; flex-shrink: 0; }
     .header-title { flex: 1; min-width: 0; }
     .header-eyebrow { font-size: 9px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted); line-height: 1; }
     .header-name { font-size: 15px; font-weight: 700; color: var(--text); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -265,7 +266,7 @@
 <div class="app">
 
   <header class="app-header">
-    <img class="header-logo" src="logo.svg" alt="Superhero"/>
+    <a class="header-logo-link" href="../index.html" target="_blank" rel="noopener" aria-label="Superhero First Aid Systems website"><img class="header-logo" src="logo.svg" alt=""/></a>
     <div class="header-title">
       <div class="header-eyebrow">Superhero First Aid</div>
       <div class="header-name" id="headerName">Field Guide</div>
