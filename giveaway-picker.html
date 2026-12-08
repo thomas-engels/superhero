@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Instagram Giveaway Picker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: #0d0d0d;
+      font-family: 'DM Sans', sans-serif;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 16px 80px;
+    }
+
+    /* Instagram gradient */
+    .ig-gradient {
+      background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+    }
+
+    h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.4rem, 8vw, 4rem);
+      letter-spacing: 2px;
+      background: linear-gradient(90deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: #999;
+      font-size: 0.95rem;
+      margin-bottom: 36px;
+    }
+
+    .card {
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 16px;
+      padding: 28px;
+      width: 100%;
+      max-width: 600px;
+      margin-bottom: 20px;
+    }
+
+    .card h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem;
+      letter-spacing: 1px;
+      color: #ccc;
+      margin-bottom: 14px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 180px;
+      background: #111;
+      border: 1px solid #333;
+      border-radius: 10px;
+      color: #fff;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      padding: 14px;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s;
+      line-height: 1.5;
+    }
+    textarea:focus { border-color: #cc2366; }
+    textarea::placeholder { color: #555; }
+
+    .hint {
+      font-size: 0.78rem;
+      color: #666;
+      margin-top: 8px;
+    }
+
+    .btn-parse {
+      margin-top: 14px;
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.1rem;
+      letter-spacing: 1px;
+      cursor: pointer;
+      background: #2a2a2a;
+      color: #ccc;
+      transition: background 0.2s, color 0.2s;
+    }
+    .btn-parse:hover { background: #333; color: #fff; }
+
+    /* Entrant list */
+    #entrant-section { display: none; }
+
+    .entrant-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    #entrant-count {
+      font-size: 0.85rem;
+      color: #888;
+    }
+
+    .btn-clear {
+      font-size: 0.78rem;
+      color: #666;
+      background: none;
+      border: none;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .btn-clear:hover { color: #aaa; }
+
+    .entrant-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      max-height: 180px;
+      overflow-y: auto;
+      padding: 4px 2px;
+    }
+    .entrant-list::-webkit-scrollbar { width: 4px; }
+    .entrant-list::-webkit-scrollbar-track { background: #111; }
+    .entrant-list::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+
+    .tag {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #222;
+      border: 1px solid #333;
+      border-radius: 20px;
+      padding: 4px 10px 4px 8px;
+      font-size: 0.82rem;
+      color: #bbb;
+    }
+    .tag .avatar {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .tag .remove {
+      cursor: pointer;
+      color: #555;
+      line-height: 1;
+      font-size: 0.9rem;
+    }
+    .tag .remove:hover { color: #dc2743; }
+
+    /* Pick button */
+    .pick-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      margin-top: 10px;
+    }
+
+    .btn-pick {
+      width: 100%;
+      max-width: 600px;
+      padding: 18px;
+      border: none;
+      border-radius: 12px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.5rem;
+      letter-spacing: 2px;
+      cursor: pointer;
+      background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+      color: #fff;
+      box-shadow: 0 4px 24px rgba(220,39,67,0.35);
+      transition: transform 0.1s, box-shadow 0.2s;
+    }
+    .btn-pick:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(220,39,67,0.45); }
+    .btn-pick:active { transform: translateY(0); }
+    .btn-pick:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+    /* Slot machine display */
+    #slot-area {
+      width: 100%;
+      max-width: 600px;
+      display: none;
+    }
+
+    .slot-box {
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .slot-viewport {
+      height: 80px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .slot-viewport::before,
+    .slot-viewport::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0;
+      height: 24px;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .slot-viewport::before {
+      top: 0;
+      background: linear-gradient(to bottom, #1a1a1a, transparent);
+    }
+    .slot-viewport::after {
+      bottom: 0;
+      background: linear-gradient(to top, #1a1a1a, transparent);
+    }
+
+    .slot-reel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.05s linear;
+    }
+
+    .slot-item {
+      height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.8rem;
+      letter-spacing: 1px;
+      color: #fff;
+      white-space: nowrap;
+      width: 100%;
+      text-align: center;
+      padding: 0 20px;
+    }
+
+    .slot-label {
+      text-align: center;
+      font-size: 0.75rem;
+      color: #555;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 10px 0 14px;
+    }
+
+    /* Winner card */
+    #winner-card {
+      width: 100%;
+      max-width: 600px;
+      background: #1a1a1a;
+      border-radius: 16px;
+      padding: 32px 28px;
+      text-align: center;
+      display: none;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #333;
+    }
+
+    #winner-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+      opacity: 0.08;
+    }
+
+    .winner-emoji { font-size: 2.5rem; margin-bottom: 8px; }
+    .winner-label {
+      font-size: 0.78rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #888;
+      margin-bottom: 10px;
+    }
+    #winner-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2rem, 8vw, 3.2rem);
+      letter-spacing: 2px;
+      background: linear-gradient(90deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      word-break: break-all;
+    }
+
+    .btn-again {
+      margin-top: 20px;
+      padding: 10px 24px;
+      background: #222;
+      border: 1px solid #333;
+      border-radius: 8px;
+      color: #ccc;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-again:hover { background: #2d2d2d; color: #fff; }
+
+    /* Confetti canvas */
+    #confetti-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* Duplicate warning */
+    .dupe-note {
+      font-size: 0.78rem;
+      color: #888;
+      margin-top: 8px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<h1>Giveaway Picker</h1>
+<p class="subtitle">Randomly select a winner from Instagram comments</p>
+
+<!-- Step 1: Paste comments -->
+<div class="card">
+  <h2>Step 1 — Paste Comments</h2>
+  <textarea id="comments-input" placeholder="Paste Instagram comments here...&#10;&#10;The app will extract usernames automatically.&#10;One username per line also works."></textarea>
+  <p class="hint">Tip: On Instagram web, select all comments text and paste here. Usernames are extracted automatically.</p>
+  <p class="dupe-note" id="dupe-note"></p>
+  <button class="btn-parse" onclick="parseComments()">Extract Usernames →</button>
+</div>
+
+<!-- Step 2: Confirm entrants -->
+<div class="card" id="entrant-section">
+  <div class="entrant-header">
+    <h2>Step 2 — Entrants</h2>
+    <div style="display:flex;gap:12px;align-items:center">
+      <span id="entrant-count"></span>
+      <button class="btn-clear" onclick="clearAll()">Clear all</button>
+    </div>
+  </div>
+  <div class="entrant-list" id="entrant-list"></div>
+</div>
+
+<!-- Slot display -->
+<div id="slot-area">
+  <div class="slot-box">
+    <div class="slot-viewport">
+      <div class="slot-reel" id="slot-reel"></div>
+    </div>
+    <div class="slot-label">spinning…</div>
+  </div>
+</div>
+
+<!-- Winner -->
+<div id="winner-card">
+  <div class="winner-emoji">🏆</div>
+  <div class="winner-label">Winner</div>
+  <div id="winner-name"></div>
+  <br>
+  <button class="btn-again" onclick="pickAgain()">Pick Again</button>
+</div>
+
+<!-- Pick button -->
+<div class="pick-wrap">
+  <button class="btn-pick" id="btn-pick" onclick="startPick()" disabled>Pick a Winner</button>
+</div>
+
+<script>
+  // Avatar gradient palettes
+  const PALETTES = [
+    ['#f09433','#e6683c'],
+    ['#dc2743','#cc2366'],
+    ['#cc2366','#bc1888'],
+    ['#bc1888','#8a1278'],
+    ['#4facfe','#00f2fe'],
+    ['#43e97b','#38f9d7'],
+    ['#fa709a','#fee140'],
+    ['#a18cd1','#fbc2eb'],
+  ];
+
+  let entrants = [];
+  let isSpinning = false;
+  let spinInterval = null;
+
+  function colorForName(name) {
+    let h = 0;
+    for (let i = 0; i < name.length; i++) h = ((h << 5) - h) + name.charCodeAt(i);
+    return PALETTES[Math.abs(h) % PALETTES.length];
+  }
+
+  function parseComments() {
+    const raw = document.getElementById('comments-input').value;
+    const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+
+    // Instagram usernames: 1–30 chars, only letters/numbers/periods/underscores
+    const usernameRe = /^[a-zA-Z0-9._]{1,30}$/;
+
+    // Exclude obvious non-username lines: timestamps, "Reply", "View replies", numbers, etc.
+    const skipRe = /^(reply|view replies|view \d+ replies|\d+[wdhms]|like|likes|more|\d+)$/i;
+
+    const found = [];
+    for (const line of lines) {
+      if (usernameRe.test(line) && !skipRe.test(line)) {
+        found.push(line.toLowerCase());
+      }
+    }
+
+    if (found.length === 0) {
+      alert('No usernames found. Try pasting the raw comments from Instagram, or enter one username per line.');
+      return;
+    }
+
+    // Deduplicate: count entries per user, keep unique list, show dupe note
+    const countMap = {};
+    for (const u of found) countMap[u] = (countMap[u] || 0) + 1;
+
+    const unique = Object.keys(countMap);
+    const dupes = unique.filter(u => countMap[u] > 1);
+
+    entrants = unique;
+    renderEntrants();
+
+    if (dupes.length > 0) {
+      const note = document.getElementById('dupe-note');
+      note.style.display = 'block';
+      note.textContent = `Note: ${dupes.length} duplicate username${dupes.length > 1 ? 's' : ''} removed (each person gets one entry).`;
+    } else {
+      document.getElementById('dupe-note').style.display = 'none';
+    }
+  }
+
+  function renderEntrants() {
+    const section = document.getElementById('entrant-section');
+    const list = document.getElementById('entrant-list');
+    const count = document.getElementById('entrant-count');
+    const btn = document.getElementById('btn-pick');
+
+    if (entrants.length === 0) {
+      section.style.display = 'none';
+      btn.disabled = true;
+      return;
+    }
+
+    section.style.display = 'block';
+    btn.disabled = false;
+    count.textContent = `${entrants.length} entrant${entrants.length !== 1 ? 's' : ''}`;
+
+    list.innerHTML = '';
+    for (const name of entrants) {
+      const [c1, c2] = colorForName(name);
+      const tag = document.createElement('div');
+      tag.className = 'tag';
+      tag.innerHTML = `
+        <div class="avatar" style="background:linear-gradient(135deg,${c1},${c2})">${name[0].toUpperCase()}</div>
+        @${name}
+        <span class="remove" title="Remove" data-name="${name}">×</span>
+      `;
+      list.appendChild(tag);
+    }
+
+    list.querySelectorAll('.remove').forEach(btn => {
+      btn.addEventListener('click', () => {
+        entrants = entrants.filter(e => e !== btn.dataset.name);
+        renderEntrants();
+      });
+    });
+  }
+
+  function clearAll() {
+    entrants = [];
+    document.getElementById('comments-input').value = '';
+    document.getElementById('dupe-note').style.display = 'none';
+    renderEntrants();
+    document.getElementById('slot-area').style.display = 'none';
+    document.getElementById('winner-card').style.display = 'none';
+  }
+
+  // Slot machine spin
+  function startPick() {
+    if (isSpinning || entrants.length === 0) return;
+    isSpinning = true;
+
+    document.getElementById('winner-card').style.display = 'none';
+    document.getElementById('btn-pick').disabled = true;
+
+    const slotArea = document.getElementById('slot-area');
+    const reel = document.getElementById('slot-reel');
+    slotArea.style.display = 'block';
+
+    // Build a fixed-length reel: 35 random names then the winner at position 35
+    const pool = [...entrants];
+    const REEL_LENGTH = 35;
+    const itemH = 80;
+    const reelItems = [];
+    for (let i = 0; i < REEL_LENGTH; i++) {
+      reelItems.push(pool[Math.floor(Math.random() * pool.length)]);
+    }
+    const winner = pool[Math.floor(Math.random() * pool.length)];
+    reelItems.push(winner);
+
+    reel.innerHTML = reelItems.map(name => `<div class="slot-item">@${name}</div>`).join('');
+
+    // Reset position instantly, then animate via CSS transition
+    reel.style.transition = 'none';
+    reel.style.transform = 'translateY(0)';
+
+    const maxPos = REEL_LENGTH * itemH;
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        // Fast start, slow ease-out finish — classic slot feel
+        reel.style.transition = 'transform 2.8s cubic-bezier(0.05, 0.9, 0.15, 1.0)';
+        reel.style.transform = `translateY(-${maxPos}px)`;
+      });
+    });
+
+    reel.addEventListener('transitionend', () => {
+      isSpinning = false;
+      setTimeout(() => showWinner(winner), 250);
+    }, { once: true });
+  }
+
+  function showWinner(name) {
+    document.getElementById('slot-area').style.display = 'none';
+    const card = document.getElementById('winner-card');
+    card.style.display = 'block';
+    document.getElementById('winner-name').textContent = `@${name}`;
+    document.getElementById('btn-pick').disabled = false;
+    launchConfetti();
+  }
+
+  function pickAgain() {
+    document.getElementById('winner-card').style.display = 'none';
+    startPick();
+  }
+
+  // Confetti
+  function launchConfetti() {
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const colors = ['#f09433','#e6683c','#dc2743','#cc2366','#bc1888','#fff','#ffd700'];
+    const pieces = Array.from({length: 120}, () => ({
+      x: Math.random() * canvas.width,
+      y: -10 - Math.random() * 200,
+      w: 6 + Math.random() * 8,
+      h: 10 + Math.random() * 6,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      vx: (Math.random() - 0.5) * 4,
+      vy: 3 + Math.random() * 5,
+      rot: Math.random() * 360,
+      vr: (Math.random() - 0.5) * 8,
+    }));
+
+    let frame = 0;
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach(p => {
+        ctx.save();
+        ctx.translate(p.x + p.w / 2, p.y + p.h / 2);
+        ctx.rotate((p.rot * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vr;
+        p.vy += 0.1;
+      });
+      frame++;
+      if (frame < 120) requestAnimationFrame(draw);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    draw();
+  }
+</script>
+</body>
+</html>

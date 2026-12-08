@@ -6,6 +6,12 @@
       "runtimeExecutable": "/opt/homebrew/bin/python3",
       "runtimeArgs": ["-m", "http.server", "8000"],
       "port": 8000
+    },
+    {
+      "name": "bozeman-police-calculator",
+      "runtimeExecutable": "/opt/homebrew/bin/python3",
+      "runtimeArgs": ["-m", "http.server", "8743", "--directory", "/Users/personal/Documents/repos/bozeman-police-salary-calculator"],
+      "port": 8743
     }
   ]
 }
