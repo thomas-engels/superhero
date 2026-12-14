@@ -225,29 +225,15 @@
   <div class="ty-icon">✓</div>
   <div class="ty-label">Order Received</div>
   <div class="ty-title">Thank You!</div>
-  <p class="ty-body">Your payment is on its way to Venmo. Once confirmed, we'll do everything we can to get your kit to you as fast as possible.</p>
+  <p class="ty-body">Your payment went through and a receipt is on its way to your email. We'll do everything we can to get your kit to you as fast as possible.</p>
   <p id="orderRef" class="ty-body" style="display:none; margin-top:-1rem; font-size:0.9rem;">Order number: <strong id="orderRefId" style="color:var(--text); letter-spacing:0.04em;"></strong> — mention it if you reach out.</p>
-  <div id="venmoFallback" style="display:none; margin-top:-1rem; margin-bottom:2rem;">
-    <p style="font-size:0.85rem; color:var(--muted); margin-bottom:0.6rem;">Venmo didn't open automatically?</p>
-    <a id="venmoFallbackLink" href="#" target="_blank" rel="noopener"
-       style="display:inline-flex; align-items:center; gap:0.5rem; background:var(--mid);
-              border:1px solid var(--border); color:var(--text); text-decoration:none;
-              font-size:0.88rem; font-weight:600; padding:0.6rem 1.1rem; border-radius:6px;">
-      Pay via Venmo →
-    </a>
-  </div>
 </div>
 <script>
   const orderId = sessionStorage.getItem('orderId');
+  sessionStorage.removeItem('pendingCart'); // order placed; nothing to restore
   if (orderId) {
     document.getElementById('orderRefId').textContent = orderId;
     document.getElementById('orderRef').style.display = 'block';
-  }
-  const venmoUrl = sessionStorage.getItem('venmoWebUrl');
-  if (venmoUrl) {
-    const fb = document.getElementById('venmoFallback');
-    document.getElementById('venmoFallbackLink').href = venmoUrl;
-    fb.style.display = 'block';
   }
 </script>
 
@@ -260,14 +246,14 @@
       <div class="step-num">1</div>
       <div>
         <div class="step-title">Payment confirmed</div>
-        <div class="step-desc">You'll get a Venmo notification once payment is received. Reach out if anything looks off.</div>
+        <div class="step-desc">Stripe emails your receipt right away. Reach out if anything looks off.</div>
       </div>
     </div>
     <div class="step">
       <div class="step-num">2</div>
       <div>
         <div class="step-title">Kit packed &amp; shipped</div>
-        <div class="step-desc">We build a maximum of 20 kits per month, so lead time depends on current order volume. We will confirm your shipping timing within 24 hours of receiving your payment. If you need your kit urgently, just reach out and we'll do our best to help.</div>
+        <div class="step-desc">We build a maximum of 20 kits per month, so lead time depends on current order volume. We will confirm your shipping timing within 24 hours of your order. If you need your kit urgently, just reach out and we'll do our best to help.</div>
       </div>
     </div>
     <div class="step">

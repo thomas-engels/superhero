@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stripe Checkout Tests</title>
+<style>
+  body { font-family: -apple-system, system-ui, sans-serif; margin: 2rem; background: #fff; color: #111; }
+  h1 { font-size: 1.3rem; }
+  .pass { color: #15803d; }
+  .fail { color: #b91c1c; font-weight: 700; }
+  pre { white-space: pre-wrap; margin: 0.2rem 0 0.6rem 1.5rem; color: #b91c1c; }
+  #summary { font-weight: 700; font-size: 1.1rem; }
+</style>
+</head>
+<body>
+<h1>Stripe checkout — server pricing and cart client</h1>
+<p id="summary">Running…</p>
+<ul id="results"></ul>
+
+<script src="../checkout.js"></script>
+<script type="module">
+  import { priceOrder, stripeSessionParams, makeOrderId, DISCOUNTS, SHIPPING } from '../src/checkout-core.js';
+
+  let passed = 0, failed = 0;
+  const list = document.getElementById('results');
+  async function test(name, fn) {
+    const li = document.createElement('li');
+    try { await fn(); passed++; li.className = 'pass'; li.textContent = '✓ ' + name; }
+    catch (err) {
+      failed++; li.className = 'fail'; li.textContent = '✗ ' + name;
+      const pre = document.createElement('pre'); pre.textContent = err.message; li.appendChild(pre);
+    }
+    list.appendChild(li);
+  }
+  function assertEqual(actual, expected, what) {
+    const a = JSON.stringify(actual), e = JSON.stringify(expected);
+    if (a !== e) throw new Error((what ? what + '\n' : '') + 'expected: ' + e + '\nactual:   ' + a);
+  }
+  function assertThrows(fn, what) {
+    try { fn(); } catch (e) { return; }
+    throw new Error('expected an error: ' + what);
+  }
+  const paramMap = pairs => Object.fromEntries(pairs);
+
+  // ── Server pricing ──
+  await test('Single standard kit: $159 + $20 shipping = $179', () => {
+    const o = priceOrder({ items: { standard: 1 } });
+    assertEqual([o.subtotal, o.shipping, o.total], [159, 20, 179]);
+  });
+  await test('20% discount on both kits matches the cart display ($127 + $159 + $20 = $306)', () => {
+    const o = priceOrder({ items: { standard: 1, pro: 1 }, discount: 'Healthcare worker' });
+    assertEqual(o.lines.map(l => l.unit), [127, 159]);
+    assertEqual(o.total, 306);
+  });
+  await test('10% CPR discount rounds like the cart (159 → 143, 199 → 179)', () => {
+    const o = priceOrder({ items: { standard: 1, pro: 1 }, discount: 'CPR certified' });
+    assertEqual(o.lines.map(l => l.unit), [143, 179]);
+  });
+  await test('Every discount in the site dropdown is known to the server, at the same rate', async () => {
+    // Read the real <option>s from index.html so the two can't drift apart.
+    const html = await fetch('../index.html').then(r => r.text());
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const opts = [...doc.querySelectorAll('#discountSelect option')].filter(o => o.value);
+    if (opts.length === 0) throw new Error('no discount options found in index.html');
+    for (const o of opts) {
+      const key = o.textContent.split(' — ')[0];
+      if (!DISCOUNTS[key]) throw new Error('server does not know discount: ' + key);
+      assertEqual(DISCOUNTS[key].rate, parseFloat(o.value), key);
+    }
+    assertEqual(opts.length, Object.keys(DISCOUNTS).length, 'same number of discounts');
+  });
+  await test('Kit prices match the cart display in index.html', async () => {
+    const html = await fetch('../index.html').then(r => r.text());
+    const m = html.match(/const basePrices = \{ standard: (\d+), pro: (\d+) \}/);
+    if (!m) throw new Error('basePrices not found in index.html');
+    assertEqual(priceOrder({ items: { standard: 1 } }).subtotal, Number(m[1]), 'standard');
+    assertEqual(priceOrder({ items: { pro: 1 } }).subtotal, Number(m[2]), 'pro');
+  });
+  await test('Quantities multiply', () => {
+    assertEqual(priceOrder({ items: { pro: 3 } }).total, 3 * 199 + SHIPPING);
+  });
+  await test('Rejects tampered or invalid carts', () => {
+    assertThrows(() => priceOrder({ items: {} }), 'empty cart');
+    assertThrows(() => priceOrder({ items: { standard: 0, pro: 0 } }), 'all zero');
+    assertThrows(() => priceOrder({ items: { standard: -1 } }), 'negative');
+    assertThrows(() => priceOrder({ items: { standard: 1.5 } }), 'fractional');
+    assertThrows(() => priceOrder({ items: { standard: '2' } }), 'string qty');
+    assertThrows(() => priceOrder({ items: { standard: 11 } }), 'over max');
+    assertThrows(() => priceOrder({ items: { gold: 1 } }), 'unknown kit');
+    assertThrows(() => priceOrder({ items: { standard: 1 }, discount: 'Friends & family 90%' }), 'unknown discount');
+    assertThrows(() => priceOrder(null), 'no body');
+  });
+  await test('Ignores any price or total the browser sends', () => {
+    assertEqual(priceOrder({ items: { standard: 1 }, total: 1, price: 1 }).total, 179);
+  });
+
+  // ── Stripe session parameters ──
+  const ORIGIN = 'https://superhero.example.dev';
+  await test('Session charges server prices in cents, with $20 flat shipping, US addresses and phone', () => {
+    const m = paramMap(stripeSessionParams(priceOrder({ items: { standard: 2 } }), { origin: ORIGIN, orderId: 'SH-1214-AAAA' }));
+    assertEqual(m['mode'], 'payment');
+    assertEqual(m['line_items[0][price_data][unit_amount]'], '15900');
+    assertEqual(m['line_items[0][quantity]'], '2');
+    assertEqual(m['line_items[0][price_data][currency]'], 'usd');
+    assertEqual(m['shipping_options[0][shipping_rate_data][fixed_amount][amount]'], '2000');
+    assertEqual(m['shipping_address_collection[allowed_countries][0]'], 'US');
+    assertEqual(m['phone_number_collection[enabled]'], 'true');
+  });
+  await test('Order ID and discount are recorded on the session and the payment', () => {
+    const m = paramMap(stripeSessionParams(priceOrder({ items: { pro: 1 }, discount: 'Educator' }), { origin: ORIGIN, orderId: 'SH-1214-AAAA' }));
+    assertEqual(m['client_reference_id'], 'SH-1214-AAAA');
+    assertEqual(m['metadata[order_id]'], 'SH-1214-AAAA');
+    assertEqual(m['payment_intent_data[metadata][order_id]'], 'SH-1214-AAAA');
+    assertEqual(m['metadata[discount]'], '20% educator discount');
+    assertEqual(m['payment_intent_data[description]'], 'SH-1214-AAAA: 1x Superhero Professional');
+  });
+  await test('Professional kits ask for training credentials; standard-only orders do not', () => {
+    const pro = paramMap(stripeSessionParams(priceOrder({ items: { pro: 1 } }), { origin: ORIGIN, orderId: 'X' }));
+    assertEqual(pro['custom_fields[0][key]'], 'training');
+    const std = paramMap(stripeSessionParams(priceOrder({ items: { standard: 1 } }), { origin: ORIGIN, orderId: 'X' }));
+    assertEqual(std['custom_fields[0][key]'], undefined);
+  });
+  await test('Success and cancel pages come back to this site', () => {
+    const m = paramMap(stripeSessionParams(priceOrder({ items: { standard: 1 } }), { origin: ORIGIN, orderId: 'X' }));
+    assertEqual(m['success_url'], ORIGIN + '/thank-you?session_id={CHECKOUT_SESSION_ID}');
+    assertEqual(m['cancel_url'], ORIGIN + '/?checkout=cancelled#pricing-cards');
+  });
+  await test('Order IDs are short, dated, and avoid lookalike characters', () => {
+    assertEqual(makeOrderId(new Date(2026, 11, 14), () => 0), 'SH-1214-AAAA');
+    for (let i = 0; i < 200; i++) if (!/^SH-\d{4}-[A-HJ-NP-Z2-9]{4}$/.test(makeOrderId())) throw new Error('bad id');
+  });
+
+  // ── Cart client (checkout.js) ──
+  function fakeEnv(response) {
+    const calls = [];
+    return {
+      calls,
+      fetch: async (url, opts) => {
+        calls.push(['fetch', url, JSON.parse(opts.body)]);
+        if (response instanceof Error) throw response;
+        return { ok: response.status === 200, json: async () => response.body };
+      },
+      store:    (k, v) => calls.push(['store', k, v]),
+      navigate: u => calls.push(['navigate', u]),
+    };
+  }
+  await test('Sends only the cart contents and discount, then goes to Stripe', async () => {
+    const env = fakeEnv({ status: 200, body: { url: 'https://checkout.stripe.com/c/pay/cs_test_1', orderId: 'SH-1214-AAAA' } });
+    const r = await startStripeCheckout({ standard: 1, pro: 0 }, 'Educator', env);
+    assertEqual(r, { ok: true });
+    assertEqual(env.calls, [
+      ['fetch', '/api/checkout', { items: { standard: 1 }, discount: 'Educator' }],
+      ['store', 'orderId', 'SH-1214-AAAA'],
+      ['navigate', 'https://checkout.stripe.com/c/pay/cs_test_1'],
+    ]);
+  });
+  await test('Shows the server\'s error and stays on the page when checkout fails', async () => {
+    const env = fakeEnv({ status: 502, body: { error: 'Could not start checkout.' } });
+    assertEqual(await startStripeCheckout({ standard: 1 }, null, env), { ok: false, error: 'Could not start checkout.' });
+    assertEqual(env.calls.filter(c => c[0] === 'navigate').length, 0);
+  });
+  await test('Handles being offline', async () => {
+    const r = await startStripeCheckout({ standard: 1 }, null, fakeEnv(new TypeError('Failed to fetch')));
+    assertEqual(r.ok, false);
+  });
+
+  const summary = document.getElementById('summary');
+  summary.textContent = (failed ? 'FAILED' : 'PASSED') + ' — ' + passed + ' passed, ' + failed + ' failed';
+  summary.className = failed ? 'fail' : 'pass';
+  document.body.dataset.result = failed ? 'fail' : 'pass';
+</script>
+</body>
+</html>
