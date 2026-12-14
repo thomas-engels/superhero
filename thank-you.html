@@ -226,6 +226,7 @@
   <div class="ty-label">Order Received</div>
   <div class="ty-title">Thank You!</div>
   <p class="ty-body">Your payment is on its way to Venmo. Once confirmed, we'll do everything we can to get your kit to you as fast as possible.</p>
+  <p id="orderRef" class="ty-body" style="display:none; margin-top:-1rem; font-size:0.9rem;">Order number: <strong id="orderRefId" style="color:var(--text); letter-spacing:0.04em;"></strong> — mention it if you reach out.</p>
   <div id="venmoFallback" style="display:none; margin-top:-1rem; margin-bottom:2rem;">
     <p style="font-size:0.85rem; color:var(--muted); margin-bottom:0.6rem;">Venmo didn't open automatically?</p>
     <a id="venmoFallbackLink" href="#" target="_blank" rel="noopener"
@@ -237,6 +238,11 @@
   </div>
 </div>
 <script>
+  const orderId = sessionStorage.getItem('orderId');
+  if (orderId) {
+    document.getElementById('orderRefId').textContent = orderId;
+    document.getElementById('orderRef').style.display = 'block';
+  }
   const venmoUrl = sessionStorage.getItem('venmoWebUrl');
   if (venmoUrl) {
     const fb = document.getElementById('venmoFallback');

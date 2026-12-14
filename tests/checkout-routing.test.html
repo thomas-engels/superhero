@@ -55,6 +55,7 @@
       openTab:  u => calls.push(['openTab', u]),
       navigate: u => calls.push(['navigate', u]),
       later:    (fn, ms) => { calls.push(['later', ms]); pending.push(fn); },
+      post:     (u, f) => calls.push(['post', u, f]),
       flush()   { pending.splice(0).forEach(fn => fn()); },
     };
   }
@@ -130,6 +131,42 @@
   test('Discounted totals flow through to Venmo', () => {
     assertEqual(new URLSearchParams(venmoCheckoutPlan(155, NOTE, PLATFORMS['Android Chrome'].ua).navigate.split('?')[1]).get('amount'), '155');
     assertEqual(new URLSearchParams(venmoCheckoutPlan(155, NOTE, PLATFORMS['Web (Mac Chrome)'].ua).openTab.split('?')[1]).get('amount'), '155');
+  });
+
+  const NOTIFY = { url: 'https://formspree.io/f/test123', fields: { 'Order ID': 'SH-1211-K7Q2', email: 'jo+orders@example.com' } };
+
+  for (const [platform, { ua }] of Object.entries(PLATFORMS)) {
+    test(platform + ' — order email is sent before anything navigates away', () => {
+      const env = fakeEnv();
+      runCheckoutPlan(venmoCheckoutPlan(TOTAL, NOTE, ua, NOTIFY), env);
+      assertEqual(env.calls[0], ['post', NOTIFY.url, NOTIFY.fields], 'first side effect');
+      const firstLeave = env.calls.findIndex(c => c[0] === 'navigate' || c[0] === 'openTab');
+      if (firstLeave < 1) throw new Error('post must come before navigate/openTab: ' + JSON.stringify(env.calls));
+    });
+  }
+
+  test('No order email when the endpoint is not configured', () => {
+    for (const notify of [undefined, { url: '', fields: NOTIFY.fields }]) {
+      const env = fakeEnv();
+      runCheckoutPlan(venmoCheckoutPlan(TOTAL, NOTE, PLATFORMS['iPhone Safari'].ua, notify), env);
+      assertEqual(env.calls.filter(c => c[0] === 'post').length, 0);
+    }
+  });
+
+  test('Order IDs are short, dated, and avoid lookalike characters', () => {
+    assertEqual(makeOrderId(new Date(2026, 11, 11), () => 0), 'SH-1211-AAAA');
+    for (let i = 0; i < 200; i++) {
+      const id = makeOrderId();
+      if (!/^SH-\d{4}-[A-HJ-NP-Z2-9]{4}$/.test(id)) throw new Error('bad id ' + id);
+    }
+  });
+
+  test('Checkout never breaks if the email request throws', () => {
+    if (typeof browserCheckoutEnv.post !== 'function') throw new Error('browserCheckoutEnv.post missing');
+    const realFetch = window.fetch;
+    window.fetch = () => { throw new Error('network down'); };
+    try { browserCheckoutEnv.post('https://example.invalid', { a: '1' }); }
+    finally { window.fetch = realFetch; }
   });
 
   const summary = document.getElementById('summary');

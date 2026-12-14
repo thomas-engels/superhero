@@ -2682,11 +2682,30 @@
     noteParts.push('Phone: ' + (phone || '(required)'));
     noteParts.push('Shipping Address: ' + (address || '(required)'));
     noteParts.push('I agree to Superhero First Aid Systems Disclaimer and Terms of Use.');
-    const noteText = noteParts.join('\n');
     cartCheckout.onclick = (e) => {
       if (!guardCheckout(e)) return;
       e.preventDefault();
-      runCheckoutPlan(venmoCheckoutPlan(grandTotal, noteText, navigator.userAgent), browserCheckoutEnv);
+      const orderId  = makeOrderId();
+      const noteText = ['Order: ' + orderId].concat(noteParts).join('\n');
+      const fields = {
+        _subject: 'New order ' + orderId + ' — $' + grandTotal + ' — ' + name,
+        'Order ID': orderId,
+        'Total': '$' + grandTotal + ' (incl. $' + shipping + ' shipping)',
+        'Items': itemStr,
+        'Discount': (rate > 0 && roleKey) ? Math.round(rate * 100) + '% ' + discountLabels[roleKey] : 'None',
+        'Name': name,
+        email: email,
+        'Phone': phone,
+        'Shipping Address': address,
+        'Agreed to terms': 'Yes',
+        'Submitted': new Date().toLocaleString(),
+        'Device': isMobileUA(navigator.userAgent) ? 'Mobile (Venmo app)' : 'Desktop (venmo.com)',
+      };
+      sessionStorage.setItem('orderId', orderId);
+      runCheckoutPlan(
+        venmoCheckoutPlan(grandTotal, noteText, navigator.userAgent, { url: ORDER_NOTIFY_URL, fields }),
+        browserCheckoutEnv
+      );
     };
   }
 
