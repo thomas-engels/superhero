@@ -1,0 +1,10 @@
+# Files in the repo that Cloudflare should NOT publish on the website
+.git
+.gitignore
+.assetsignore
+.claude
+.idea
+.DS_Store
+wrangler.jsonc
+tests
+ambassador

@@ -1,0 +1,9 @@
+// Cloudflare Workers config. For now this only serves the static site from the repo root;
+// the Stripe checkout endpoint (/api/checkout) will be added here later.
+{
+  "name": "superhero",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "."
+  }
+}
