@@ -196,6 +196,7 @@
       font-size: 0.8rem;
     }
   </style>
+  <link rel="stylesheet" href="site.css?v=1"/>
 </head>
 <body>
 
@@ -206,7 +207,7 @@
       <img src="logo.svg" class="nav-shield" alt="Superhero logo"/>
       <span class="d-none d-sm-inline">Superhero First Aid Systems</span>
     </a>
-    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
     </button>
     <div class="collapse navbar-collapse justify-content-end" id="mainNav">
@@ -292,8 +293,18 @@
   </div>
 </div>
 
-<footer>
-  &copy; 2026 Superhero First Aid Systems
+<footer class="site-footer">
+  <div class="site-footer-name">Superhero First Aid Systems</div>
+  <div>For the Prepared. For the Caring. &nbsp;·&nbsp; v1.0 prototype &nbsp;·&nbsp; &copy; 2026</div>
+  <div class="site-footer-links">
+    <a href="index.html">Home</a> &nbsp;·&nbsp;
+    <a href="mindset.html">The First Responder Mindset</a> &nbsp;·&nbsp;
+    <a href="training.html">Training Resources</a> &nbsp;·&nbsp;
+    <a href="disclaimer.html">Disclaimer &amp; Terms</a> &nbsp;·&nbsp;
+    <a href="returns.html">Return Policy</a> &nbsp;·&nbsp;
+    <a href="privacy.html">Privacy Policy</a> &nbsp;·&nbsp;
+    <a href="https://www.youtube.com/@wild_climbing_medicine" target="_blank" rel="noopener">YouTube</a>
+  </div>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
