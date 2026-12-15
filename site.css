@@ -1,0 +1,75 @@
+/* Shared header (navbar) and footer for every main site page.
+   Linked after each page's own <style>, so these rules are the ones that apply.
+   Change the header or footer here, not in the individual pages. */
+
+/* ── Header / navbar ── */
+.navbar {
+  background: rgba(13,13,13,0.92) !important;
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0.75rem 2rem;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.4rem;
+  letter-spacing: 0.08em;
+  color: #fff !important;
+  text-decoration: none;
+}
+.nav-shield { width: 50px; height: auto; }
+.navbar-nav .nav-link {
+  white-space: nowrap;
+  color: var(--muted) !important;
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  padding: 0.4rem 0.9rem !important;
+  transition: color 0.2s;
+}
+.navbar-nav .nav-link:hover,
+.navbar-nav .nav-link[aria-current="page"] { color: #fff !important; }
+.navbar-nav .nav-link.nav-cta {
+  background: var(--red) !important;
+  color: #fff !important;
+  border-radius: 4px !important;
+  padding: 0.4rem 1.1rem !important;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.navbar-nav .nav-link.nav-cta:hover { background: var(--red-dark) !important; color: #fff !important; }
+.navbar-toggler { border-color: var(--border); }
+.navbar-toggler-icon { filter: invert(1); }
+@media (max-width: 576px) {
+  .navbar-brand { font-size: 1rem; }
+  .nav-shield { width: 36px; }
+}
+
+/* ── Footer ── */
+footer.site-footer {
+  margin: 0;
+  padding: 2rem 1.5rem;
+  background: #0a0a0a;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  color: var(--muted);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 400;
+  line-height: 1.6;
+}
+.site-footer-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.3rem;
+  letter-spacing: 0.08em;
+  color: #fff;
+  margin-bottom: 0.3rem;
+}
+.site-footer-links { margin-top: 0.6rem; font-size: 0.8rem; }
+.site-footer a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
+.site-footer a:hover { color: #fff; }

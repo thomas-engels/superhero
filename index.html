@@ -68,6 +68,7 @@
     height: auto;
     }
     .navbar-nav .nav-link {
+      white-space: nowrap;
       color: var(--muted) !important;
       font-size: 0.85rem;
       font-weight: 500;
@@ -1337,6 +1338,7 @@
     .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s ease, transform 0.7s ease; }
     .reveal.visible { opacity: 1; transform: none; }
   </style>
+  <link rel="stylesheet" href="site.css?v=1"/>
 </head>
 <body>
 
@@ -1344,21 +1346,19 @@
 <nav class="navbar navbar-expand-lg">
   <div class="container-fluid px-3">
     <a class="navbar-brand" href="#">
-        <img src="logo.svg" class="nav-shield" alt="Superhero log"/>
+      <img src="logo.svg" class="nav-shield" alt="Superhero logo"/>
       <span class="d-none d-sm-inline">Superhero First Aid Systems</span>
     </a>
-
-
-    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
     </button>
-
     <div class="collapse navbar-collapse justify-content-end" id="mainNav">
       <ul class="navbar-nav align-items-lg-center gap-lg-1">
         <li class="nav-item"><a class="nav-link" href="#why">The Difference</a></li>
         <li class="nav-item"><a class="nav-link" href="#the-bag">Design</a></li>
         <li class="nav-item"><a class="nav-link" href="#pricing-cards">Kits</a></li>
-        <li class="nav-item"><a class="nav-link" href="after-purchase.html">Knowledge &amp; Training</a></li>
+        <li class="nav-item"><a class="nav-link" href="mindset.html" title="The First Responder Mindset">Mindset</a></li>
+        <li class="nav-item"><a class="nav-link" href="training.html" title="Training Resources">Training</a></li>
         <li class="nav-item ms-lg-2"><a class="nav-link nav-cta" href="#pricing-cards">Get a Kit</a></li>
       </ul>
     </div>
@@ -2117,15 +2117,17 @@
 </section>
 
 <!-- ── FOOTER ── -->
-<footer>
-  <div class="footer-name">Superhero First Aid Systems</div>
-  <div class="footer-note">For the Prepared. For the Caring. &nbsp;·&nbsp; v1.0 prototype &nbsp;·&nbsp; <a href="https://www.youtube.com/@wild_climbing_medicine" target="_blank" rel="noopener" style="color: var(--red);">YouTube</a> &nbsp;·&nbsp; &copy; 2026</div>
-  <div style="margin-top:0.6rem; font-size:0.8rem;">
-    <a href="disclaimer.html" target="_blank" rel="noopener" style="color: var(--red); text-decoration:none;">Disclaimer &amp; Terms</a>
-    &nbsp;·&nbsp;
-    <a href="returns.html" target="_blank" rel="noopener" style="color: var(--red); text-decoration:none;">Return Policy</a>
-    &nbsp;·&nbsp;
-    <a href="privacy.html" target="_blank" rel="noopener" style="color: var(--red); text-decoration:none;">Privacy Policy</a>
+<footer class="site-footer">
+  <div class="site-footer-name">Superhero First Aid Systems</div>
+  <div>For the Prepared. For the Caring. &nbsp;·&nbsp; v1.0 prototype &nbsp;·&nbsp; &copy; 2026</div>
+  <div class="site-footer-links">
+    <a href="index.html">Home</a> &nbsp;·&nbsp;
+    <a href="mindset.html">The First Responder Mindset</a> &nbsp;·&nbsp;
+    <a href="training.html">Training Resources</a> &nbsp;·&nbsp;
+    <a href="disclaimer.html">Disclaimer &amp; Terms</a> &nbsp;·&nbsp;
+    <a href="returns.html">Return Policy</a> &nbsp;·&nbsp;
+    <a href="privacy.html">Privacy Policy</a> &nbsp;·&nbsp;
+    <a href="https://www.youtube.com/@wild_climbing_medicine" target="_blank" rel="noopener">YouTube</a>
   </div>
 </footer>
 
