@@ -8,3 +8,6 @@
 wrangler.jsonc
 tests
 ambassador
+src
+.wrangler
+node_modules
