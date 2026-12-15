@@ -2,10 +2,13 @@
 // cart on the server and creates a Stripe Checkout Session. Needs the STRIPE_SECRET_KEY
 // secret (set in the Cloudflare dashboard, never in this repo).
 import { priceOrder, makeOrderId, stripeSessionParams } from './checkout-core.js';
+import { canonicalRedirect } from './redirects.js';
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const redirectTo = canonicalRedirect(url, request.method);
+    if (redirectTo) return Response.redirect(redirectTo, 301);
     if (url.pathname === '/api/checkout') return handleCheckout(request, env, url);
     if (url.pathname.startsWith('/api/')) return json({ error: 'Not found' }, 404);
     return env.ASSETS.fetch(request);
