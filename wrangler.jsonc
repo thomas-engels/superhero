@@ -1,9 +1,15 @@
-// Cloudflare Workers config. For now this only serves the static site from the repo root;
-// the Stripe checkout endpoint (/api/checkout) will be added here later.
+// Cloudflare Workers config: serves the static site from the repo root, and runs
+// src/worker.js for /api/* (the Stripe checkout endpoint).
 {
   "name": "superhero",
   "compatibility_date": "2026-12-01",
+  "main": "src/worker.js",
   "assets": {
-    "directory": "."
-  }
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "observability": { "enabled": true },
+  // Required by `wrangler preview`, which Cloudflare runs for non-main branches (empty = same settings as production).
+  "previews": {}
 }
