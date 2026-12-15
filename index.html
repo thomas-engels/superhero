@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script>
+    // The store now runs on Cloudflare (checkout needs its server). The GitHub Pages copy stays up
+    // for the emergency-guide QR code; send shoppers on the old address to the new one.
+    if (location.hostname.endsWith('github.io')) location.replace('https://superhero.tbengels.workers.dev/' + location.hash);
+  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Superhero First Aid Systems</title>
@@ -673,8 +678,6 @@
       transition: background 0.15s;
     }
     .cart-checkout-btn:hover { background: var(--red-dark); color: #fff; }
-    .cart-checkout-btn.venmo { background: #1E3A8A; }
-    .cart-checkout-btn.venmo:hover { background: #172e6e; }
     .cart-checkout-note {
       text-align: center;
       color: var(--muted);
@@ -1850,19 +1853,8 @@
                 <div class="flow-line"></div>
               </div>
               <div class="flow-step-right">
-                <div class="flow-step-title">Enter your info</div>
-                <div class="flow-step-desc">Fill in your name, email, phone, and shipping address in the cart. PO boxes welcome.</div>
-              </div>
-            </div>
-
-            <div class="flow-step">
-              <div class="flow-step-left">
-                <div class="flow-node">3</div>
-                <div class="flow-line"></div>
-              </div>
-              <div class="flow-step-right">
-                <div class="flow-step-title">Pay via Venmo</div>
-                <div class="flow-step-desc">Hit "Pay via Venmo" — your order details, shipping info, and terms agreement are pre-filled in the note to <strong>@superhero_first_aid_systems</strong>.</div>
+                <div class="flow-step-title">Check out securely</div>
+                <div class="flow-step-desc">Hit "Checkout" and pay by card, Apple Pay or Google Pay on Stripe's secure checkout page, where you'll also enter your shipping address. PO boxes welcome.</div>
               </div>
             </div>
 
@@ -1876,13 +1868,13 @@
                   Credential verification
                   <span class="flow-badge">Pro only</span>
                 </div>
-                <div class="flow-step-desc">Professional kits require proof of training — WFR, WAFA, EMT, or equivalent. We'll reach out within 24 hours to confirm.</div>
+                <div class="flow-step-desc">Professional kits require proof of training — WFR, WAFA, EMT, or equivalent. Enter it at checkout and we'll reach out within 24 hours to confirm.</div>
               </div>
             </div>
 
             <div class="flow-step">
               <div class="flow-step-left">
-                <div class="flow-node">4</div>
+                <div class="flow-node">3</div>
                 <div class="flow-line"></div>
               </div>
               <div class="flow-step-right">
@@ -1893,7 +1885,7 @@
 
             <div class="flow-step">
               <div class="flow-step-left">
-                <div class="flow-node">5</div>
+                <div class="flow-node">4</div>
               </div>
               <div class="flow-step-right">
                 <div class="flow-step-title">Ships to you</div>
@@ -2158,25 +2150,6 @@
   <div class="cart-body" id="cartBody">
     <p class="cart-empty">Your cart is empty.</p>
   </div>
-  <div class="cart-form" id="cartForm" hidden>
-    <div class="cart-form-title">Your Info</div>
-    <div class="cart-form-field">
-      <label class="cart-form-label" for="cfName">Full name</label>
-      <input class="cart-form-input" id="cfName" type="text" placeholder="Jane Smith" autocomplete="name" required>
-    </div>
-    <div class="cart-form-field">
-      <label class="cart-form-label" for="cfEmail">Email</label>
-      <input class="cart-form-input" id="cfEmail" type="email" placeholder="jane@example.com" autocomplete="email" required>
-    </div>
-    <div class="cart-form-field">
-      <label class="cart-form-label" for="cfPhone">Phone</label>
-      <input class="cart-form-input" id="cfPhone" type="tel" placeholder="612-555-1234" autocomplete="tel" required>
-    </div>
-    <div class="cart-form-field">
-      <label class="cart-form-label" for="cfAddress">Shipping address (PO boxes welcome)</label>
-      <input class="cart-form-input" id="cfAddress" type="text" placeholder="123 Main St, Minneapolis MN 55401" autocomplete="street-address" required>
-    </div>
-  </div>
   <div class="cart-footer" id="cartFooter" hidden>
     <div class="cart-total-row">
       <span class="cart-total-label">Total</span>
@@ -2186,8 +2159,8 @@
       <input type="checkbox" id="cartTermsCheck" style="margin-top:0.2rem; accent-color:var(--red); flex-shrink:0;">
       I agree to the <a href="disclaimer.html" target="_blank" rel="noopener" style="color:var(--red); text-decoration:underline;">disclaimer &amp; terms of use</a>
     </label>
-    <a href="#" class="cart-checkout-btn venmo disabled" id="cartCheckoutBtn" aria-disabled="true">Pay via Venmo</a>
-    <p class="cart-checkout-note" id="cartCheckoutNote">You'll be routed to Venmo to securely authorize your transaction.</p>
+    <a href="#" class="cart-checkout-btn disabled" id="cartCheckoutBtn" aria-disabled="true">Checkout</a>
+    <p class="cart-checkout-note" id="cartCheckoutNote">You'll enter your shipping info and pay securely on Stripe's checkout page (card, Apple Pay or Google Pay).</p>
   </div>
   </div>
 </div>
@@ -2195,7 +2168,7 @@
 
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="checkout.js"></script>
+<script src="checkout.js?v=stripe1"></script>
 
 <script>
   // FAQ accordion
@@ -2531,35 +2504,14 @@
   const cartBadge    = document.getElementById('cartBadge');
   const cartBody     = document.getElementById('cartBody');
   const cartFooter   = document.getElementById('cartFooter');
-  const cartForm     = document.getElementById('cartForm');
-  const cfName       = document.getElementById('cfName');
-  const cfEmail      = document.getElementById('cfEmail');
-  const cfPhone      = document.getElementById('cfPhone');
-  const cfAddress    = document.getElementById('cfAddress');
   const cartTermsCheck = document.getElementById('cartTermsCheck');
   const cartTotal    = document.getElementById('cartTotal');
   const cartCheckout  = document.getElementById('cartCheckoutBtn');
   const cartCheckoutNote = document.getElementById('cartCheckoutNote');
   const defaultCheckoutNote = cartCheckoutNote.innerHTML;
-  const cartFields = [
-    { el: cfName,    label: 'full name',        msg: 'Please enter your full name.',            valid: v => v.length >= 2 },
-    { el: cfEmail,   label: 'email',            msg: 'Please enter a valid email address.',     valid: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) },
-    { el: cfPhone,   label: 'phone',            msg: 'Please enter a phone number (10+ digits).', valid: v => v.replace(/\D/g, '').length >= 10 },
-    { el: cfAddress, label: 'shipping address', msg: 'Please enter your full shipping address.', valid: v => v.length >= 8 },
-  ];
-  cartFields.forEach(f => {
-    const err = document.createElement('div');
-    err.className = 'cart-form-error';
-    err.textContent = f.msg;
-    f.el.after(err);
-  });
-  function checkoutIssues() {
-    const issues = cartFields.filter(f => !f.valid(f.el.value.trim())).map(f => f.label);
-    if (!cartTermsCheck.checked) issues.push('agree to the terms');
-    return issues;
-  }
+  let checkoutPending = false;
   function updateCheckoutBtn() {
-    const ready = checkoutIssues().length === 0;
+    const ready = cartTermsCheck.checked && !checkoutPending;
     cartCheckout.classList.toggle('disabled', !ready);
     cartCheckout.setAttribute('aria-disabled', String(!ready));
     if (ready && cartCheckoutNote.classList.contains('error')) {
@@ -2567,28 +2519,10 @@
       cartCheckoutNote.innerHTML = defaultCheckoutNote;
     }
   }
-  // Returns true if checkout may proceed; otherwise flags the problem fields and explains why.
-  function guardCheckout(e) {
-    const issues = checkoutIssues();
-    if (issues.length === 0) return true;
-    e.preventDefault();
-    cartFields.forEach(f => f.el.classList.toggle('invalid', !f.valid(f.el.value.trim())));
+  function showCheckoutError(msg) {
     cartCheckoutNote.classList.add('error');
-    cartCheckoutNote.textContent = 'Before paying, please complete: ' + issues.join(', ') + '.';
-    const firstBad = cartFields.find(f => !f.valid(f.el.value.trim()));
-    (firstBad ? firstBad.el : cartTermsCheck).focus();
-    return false;
+    cartCheckoutNote.textContent = msg;
   }
-  cartFields.forEach(f => {
-    f.el.addEventListener('input', () => {
-      if (f.el.classList.contains('invalid') && f.valid(f.el.value.trim())) f.el.classList.remove('invalid');
-      renderCart();
-      updateCheckoutBtn();
-    });
-    f.el.addEventListener('blur', () => {
-      if (f.el.value.trim() !== '') f.el.classList.toggle('invalid', !f.valid(f.el.value.trim()));
-    });
-  });
   cartTermsCheck.addEventListener('change', updateCheckoutBtn);
   const cartBackdrop = document.getElementById('cartBackdrop');
   const cartPanel    = document.getElementById('cartPanel');
@@ -2634,7 +2568,6 @@
     if (lines.length === 0) {
       cartFab.classList.add('hidden');
       cartBody.innerHTML = '<p class="cart-empty">Your cart is empty.</p>';
-      cartForm.hidden = true;
       cartFooter.hidden = true;
       return;
     }
@@ -2666,47 +2599,47 @@
       <div style="font-weight:700; color:var(--text);">$${shipping}</div>
     </div>`;
     cartBody.innerHTML = html;
-    cartForm.hidden = false;
     cartFooter.hidden = false;
     cartTotal.textContent = '$' + grandTotal;
 
-    const name    = cfName?.value.trim();
-    const email   = cfEmail?.value.trim();
-    const phone   = cfPhone?.value.trim();
-    const address = cfAddress?.value.trim();
-    const itemStr = lines.map(l => l.qty + 'x ' + l.name).join(', ');
-    const noteParts = ['Items: ' + itemStr];
-    if (rate > 0 && roleKey) noteParts.push('Discount: ' + Math.round(rate * 100) + '% ' + discountLabels[roleKey]);
-    noteParts.push('Name: ' + (name || '(required)'));
-    noteParts.push('Email: ' + (email || '(required)'));
-    noteParts.push('Phone: ' + (phone || '(required)'));
-    noteParts.push('Shipping Address: ' + (address || '(required)'));
-    noteParts.push('I agree to Superhero First Aid Systems Disclaimer and Terms of Use.');
-    cartCheckout.onclick = (e) => {
-      if (!guardCheckout(e)) return;
+    cartCheckout.onclick = async (e) => {
       e.preventDefault();
-      const orderId  = makeOrderId();
-      const noteText = ['Order: ' + orderId].concat(noteParts).join('\n');
-      const fields = {
-        _subject: 'New order ' + orderId + ' — $' + grandTotal + ' — ' + name,
-        'Order ID': orderId,
-        'Total': '$' + grandTotal + ' (incl. $' + shipping + ' shipping)',
-        'Items': itemStr,
-        'Discount': (rate > 0 && roleKey) ? Math.round(rate * 100) + '% ' + discountLabels[roleKey] : 'None',
-        'Name': name,
-        email: email,
-        'Phone': phone,
-        'Shipping Address': address,
-        'Agreed to terms': 'Yes',
-        'Submitted': new Date().toLocaleString(),
-        'Device': isMobileUA(navigator.userAgent) ? 'Mobile (Venmo app)' : 'Desktop (venmo.com)',
-      };
-      sessionStorage.setItem('orderId', orderId);
-      runCheckoutPlan(
-        venmoCheckoutPlan(grandTotal, noteText, navigator.userAgent, { url: ORDER_NOTIFY_URL, fields }),
-        browserCheckoutEnv
-      );
+      if (checkoutPending) return;
+      if (!cartTermsCheck.checked) {
+        showCheckoutError('Before checking out, please agree to the disclaimer & terms of use.');
+        cartTermsCheck.focus();
+        return;
+      }
+      checkoutPending = true;
+      updateCheckoutBtn();
+      cartCheckout.textContent = 'Starting checkout…';
+      // Remember the cart so it can be restored if they cancel on Stripe's page and come back.
+      sessionStorage.setItem('pendingCart', JSON.stringify({ cart: cartState, discountIndex: discountSelect ? discountSelect.selectedIndex : 0 }));
+      const result = await startStripeCheckout(cartState, rate > 0 && roleKey ? roleKey : null, browserCheckoutEnv);
+      if (!result.ok) {
+        checkoutPending = false;
+        cartCheckout.textContent = 'Checkout';
+        updateCheckoutBtn();
+        showCheckoutError(result.error);
+      }
     };
+  }
+
+  // Coming back from Stripe after cancelling: restore the cart and reopen it.
+  if (new URLSearchParams(location.search).get('checkout') === 'cancelled') {
+    history.replaceState(null, '', location.pathname + location.hash);
+    try {
+      const saved = JSON.parse(sessionStorage.getItem('pendingCart') || 'null');
+      if (saved && saved.cart) {
+        if (discountSelect && saved.discountIndex >= 0 && saved.discountIndex < discountSelect.options.length) {
+          discountSelect.selectedIndex = saved.discountIndex;
+          discountSelect.dispatchEvent(new Event('change'));
+        }
+        for (const tier in cartState) cartState[tier] = Number(saved.cart[tier]) || 0;
+        renderCart();
+        if (Object.values(cartState).some(q => q > 0)) openCart();
+      }
+    } catch (e) { /* ignore a corrupt saved cart */ }
   }
 
   // Robust scroll to #pricing-cards — scrolls immediately, then snaps after fonts settle
