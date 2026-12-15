@@ -14,13 +14,14 @@
 </style>
 </head>
 <body>
-<h1>Stripe checkout — server pricing and cart client</h1>
+<h1>Stripe checkout — server pricing, cart client and redirects</h1>
 <p id="summary">Running…</p>
 <ul id="results"></ul>
 
 <script src="../checkout.js"></script>
 <script type="module">
   import { priceOrder, stripeSessionParams, makeOrderId, DISCOUNTS, SHIPPING } from '../src/checkout-core.js';
+  import { canonicalRedirect } from '../src/redirects.js';
 
   let passed = 0, failed = 0;
   const list = document.getElementById('results');
@@ -163,6 +164,31 @@
   await test('Handles being offline', async () => {
     const r = await startStripeCheckout({ standard: 1 }, null, fakeEnv(new TypeError('Failed to fetch')));
     assertEqual(r.ok, false);
+  });
+
+  // ── Redirects to the official address (src/redirects.js) ──
+  const go = (u, m) => canonicalRedirect(new URL(u), m);
+  await test('Old workers.dev store address and www redirect to superherofirstaid.com, keeping page and query', () => {
+    assertEqual(go('https://superhero.tbengels.workers.dev/'), 'https://superherofirstaid.com/');
+    assertEqual(go('https://superhero.tbengels.workers.dev/privacy?x=1'), 'https://superherofirstaid.com/privacy?x=1');
+    assertEqual(go('https://www.superherofirstaid.com/thank-you?session_id=cs_1'), 'https://superherofirstaid.com/thank-you?session_id=cs_1');
+    assertEqual(go('http://www.superherofirstaid.com/guide/'), 'https://superherofirstaid.com/guide/');
+  });
+  await test('Plain http on the official domain is upgraded to https', () => {
+    assertEqual(go('http://superherofirstaid.com/returns'), 'https://superherofirstaid.com/returns');
+  });
+  await test('No redirect for the official https address or branch previews', () => {
+    assertEqual(go('https://superherofirstaid.com/'), null);
+    assertEqual(go('https://feature-canonical-domain-superhero.tbengels.workers.dev/'), null);
+    assertEqual(go('https://stripe-checkout-superhero.tbengels.workers.dev/privacy'), null);
+  });
+  await test('Checkout requests (POST) are never redirected, so the cart is not lost', () => {
+    assertEqual(go('https://superhero.tbengels.workers.dev/api/checkout', 'POST'), null);
+    assertEqual(go('https://www.superherofirstaid.com/api/checkout', 'POST'), null);
+  });
+  await test('github.io store copy sends shoppers to superherofirstaid.com', async () => {
+    const html = await fetch('../index.html').then(r => r.text());
+    if (!html.includes("location.replace('https://superherofirstaid.com/' + location.hash)")) throw new Error('github.io redirect target not updated');
   });
 
   const summary = document.getElementById('summary');
