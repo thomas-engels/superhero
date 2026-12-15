@@ -18,7 +18,6 @@ export const DISCOUNTS = {
   'Military / Veteran':       { rate: 0.20, label: 'military / veteran' },
   'Search & Rescue':          { rate: 0.20, label: 'SAR' },
   'Outdoor guide':            { rate: 0.20, label: 'outdoor guide' },
-  'Other':                    { rate: 0.20, label: 'other' },
   'CPR certified':            { rate: 0.10, label: 'CPR certification' },
 };
 

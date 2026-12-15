@@ -90,6 +90,7 @@
     assertThrows(() => priceOrder({ items: { standard: 11 } }), 'over max');
     assertThrows(() => priceOrder({ items: { gold: 1 } }), 'unknown kit');
     assertThrows(() => priceOrder({ items: { standard: 1 }, discount: 'Friends & family 90%' }), 'unknown discount');
+    assertThrows(() => priceOrder({ items: { standard: 1 }, discount: 'Other' }), 'retired "Other" discount');
     assertThrows(() => priceOrder(null), 'no body');
   });
   await test('Ignores any price or total the browser sends', () => {
